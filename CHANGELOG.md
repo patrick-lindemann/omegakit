@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-01
+
 ### Added
 
 - A file names what it is in a `$kind` key at its root, such as
@@ -689,7 +691,8 @@ First release. The configuration language is specified in the
   such as `omegakit.resolvers.paths`.
 - Python 3.12 is supported.
 
-[Unreleased]: https://github.com/patrick-lindemann/omegakit/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/patrick-lindemann/omegakit/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.13.0
 [0.12.1]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.12.1
 [0.12.0]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.12.0
 [0.11.0]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.11.0
