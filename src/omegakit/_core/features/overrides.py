@@ -10,8 +10,8 @@ from omegakit._core.utils.copy import copy_with_root
 from omegakit._core.utils.describe import describe_error
 from omegakit._core.utils.walk import walk
 
-from .include import INCLUDE_KEY
-from .kind import KIND_KEY, find_kind_key
+from ._keys import INCLUDE_KEY, KIND_KEY
+from .kind import find_kind_key
 
 
 @overload

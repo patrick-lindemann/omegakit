@@ -7,13 +7,7 @@ from omegakit._core.errors import ConfigKindError
 from omegakit._core.utils.describe import get_full_key
 from omegakit._core.utils.walk import walk
 
-from .meta import META_KEY
-
-KIND_KEY = "$kind"
-"""The key at the root of a file that names what the file is."""
-
-# The value of `INCLUDE_KEY`, which would be a circular import here
-_INCLUDE_PREFIX = "~include"
+from ._keys import INCLUDE_KEY, KIND_KEY, META_KEY
 
 
 def is_kind(value: Any) -> bool:
@@ -52,7 +46,7 @@ def pop_kind(config: DictConfig, file_path: Path) -> str | None:
             is_kind(value)
             and not node._is_missing()
             and not node._is_interpolation()
-            and value.split(maxsplit=1)[0] != _INCLUDE_PREFIX
+            and value.split(maxsplit=1)[0] != INCLUDE_KEY
         ):
             del config[KIND_KEY]
             return value

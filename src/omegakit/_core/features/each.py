@@ -7,8 +7,7 @@ from omegakit._core.utils.copy import copy_with_root
 from omegakit._core.utils.describe import get_full_key
 from omegakit._core.utils.merge import merge_under, walk_mergeable
 
-EACH_KEY = "$each"
-"""The key of a mapping merged under every mapping beside it."""
+from ._keys import EACH_KEY
 
 TConfig = TypeVar("TConfig", bound=DictConfig | ListConfig | TupleConfig)
 

@@ -8,10 +8,7 @@ from omegakit._core.errors import (
 from omegakit._core.utils.locate import locate
 from omegakit._core.utils.read import read_value
 
-from .meta import META_KEY
-
-SYMBOL_KEY = "$symbol"
-"""The key of the import path of an object that replaces its node as it is."""
+from ._keys import META_KEY, SYMBOL_KEY
 
 
 def import_symbol(node: DictConfig) -> Any:
