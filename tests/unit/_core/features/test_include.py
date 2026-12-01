@@ -8,6 +8,7 @@ from omegakit._core.errors import (
     ConfigFileNotFoundError,
     ConfigFileSyntaxError,
     ConfigIncludeError,
+    ConfigKindError,
     IncludeRootError,
 )
 from omegakit._core.features.include import resolve_includes
@@ -48,6 +49,24 @@ def test_includes_a_selected_node(tmp_path: Path, statement: str, expected):
     path = tmp_path / "main.yaml"
     path.write_text(f'value: "{statement}"')
     assert _load(path).value == expected
+
+
+def test_the_kind_of_an_included_file_is_dropped(tmp_path: Path):
+    (tmp_path / "model.yaml").write_text("$kind: Model\nhidden: 32")
+    path = tmp_path / "main.yaml"
+    path.write_text('model: ~include model.yaml\nkind: "~include model.yaml#$kind"')
+    with pytest.raises(ConfigIncludeError, match=r"has no node `\$kind`"):
+        _load(path)
+    path.write_text("model: ~include model.yaml")
+    assert _load(path) == {"model": {"hidden": 32}}
+
+
+def test_a_malformed_kind_of_an_included_file_is_rejected(tmp_path: Path):
+    (tmp_path / "model.yaml").write_text("$kind: 5\nhidden: 32")
+    path = tmp_path / "main.yaml"
+    path.write_text("model: ~include model.yaml")
+    with pytest.raises(ConfigKindError, match="non-empty string"):
+        _load(path)
 
 
 def test_includes_from_a_file_that_holds_a_list(tmp_path: Path):

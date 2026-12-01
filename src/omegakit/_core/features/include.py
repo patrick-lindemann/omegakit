@@ -22,6 +22,8 @@ from omegakit._core.utils.path import PathLike, resolve_path
 from omegakit._core.utils.walk import walk
 from omegakit._core.utils.yaml import load_yaml
 
+from .kind import KIND_KEY, read_kind
+
 INCLUDE_KEY = "~include"
 """The prefix of a value that is replaced by a config file or one of its nodes."""
 
@@ -46,6 +48,9 @@ def resolve_includes(  # noqa: DOC502
 ) -> TConfig:
     """Replace every `~include` value with the config node that it names.
 
+    The root `$kind` of an included file is dropped before anything is selected from
+    the file.
+
     Args:
         config: The config to transform.
         config_path: The path of the file that `config` represents.
@@ -60,6 +65,7 @@ def resolve_includes(  # noqa: DOC502
         ConfigFileNotFoundError: If an included file does not exist.
         ConfigFilePermissionError: If an included file may not be read.
         ConfigFileSyntaxError: If an included file is no valid YAML.
+        ConfigKindError: If the root `$kind` of an included file is malformed.
         ConfigIncludeError: If an `~include` cannot be resolved.
         IncludeRootError: If an included file is outside `include_root`.
     """
@@ -140,6 +146,11 @@ def _load_include(
         raise ConfigIncludeError(f"The includes form a cycle: {cycle}.")
     if file_path not in cache:
         loaded_config = load_yaml(file_path)
+        if (
+            isinstance(loaded_config, DictConfig)
+            and read_kind(loaded_config, file_path) is not None
+        ):
+            del loaded_config[KIND_KEY]
         _resolve_includes(
             loaded_config, file_path, include_root, [*active_paths, file_path], cache
         )

@@ -9,6 +9,7 @@
 
 ```{eval-rst}
 .. autofunction:: omegakit.load_config
+.. autofunction:: omegakit.load_kind
 ```
 
 ## Assembly
@@ -28,6 +29,12 @@
 .. autofunction:: omegakit.prepare
 .. autoclass:: omegakit.Configurable
    :members: from_config
+
+   .. py:attribute:: kind
+      :type: str | None
+
+      The `$kind` of the files that the class reads, set by the class keyword
+      `kind`.
 .. autofunction:: omegakit.make_node
 ```
 
@@ -61,6 +68,8 @@
 
 .. autodata:: omegakit.INCLUDE_KEY
 
+.. autodata:: omegakit.KIND_KEY
+
 .. autodata:: omegakit.META_KEY
 
 .. autodata:: omegakit.PARTIAL_KEY
@@ -84,6 +93,7 @@
 .. autoexception:: omegakit.ConfigMergeError
 .. autoexception:: omegakit.ConfigIncludeError
 .. autoexception:: omegakit.IncludeRootError
+.. autoexception:: omegakit.ConfigKindError
 .. autoexception:: omegakit.ConfigOverrideError
 .. autoexception:: omegakit.ValidationInterpolationError
 .. autoexception:: omegakit.ValidationMissingValueError

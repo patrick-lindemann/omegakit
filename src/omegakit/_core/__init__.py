@@ -5,6 +5,7 @@ from .errors import (
     ConfigFilePermissionError,
     ConfigFileSyntaxError,
     ConfigIncludeError,
+    ConfigKindError,
     ConfigLoadError,
     ConfigMergeError,
     ConfigOverrideError,
@@ -25,6 +26,7 @@ from .features import (
     BASE_KEY,
     EACH_KEY,
     INCLUDE_KEY,
+    KIND_KEY,
     META_KEY,
     PARTIAL_KEY,
     SYMBOL_KEY,
@@ -37,7 +39,7 @@ from .features import (
     resolve_includes,
 )
 from .instantiate import instantiate, prepare
-from .load import load_config
+from .load import load_config, load_kind
 from .schema import is_valid, validate
 from .utils.walk import walk
 
@@ -46,6 +48,7 @@ __all__ = [
     "BASE_KEY",
     "EACH_KEY",
     "INCLUDE_KEY",
+    "KIND_KEY",
     "META_KEY",
     "PARTIAL_KEY",
     "SYMBOL_KEY",
@@ -55,6 +58,7 @@ __all__ = [
     "ConfigFilePermissionError",
     "ConfigFileSyntaxError",
     "ConfigIncludeError",
+    "ConfigKindError",
     "ConfigLoadError",
     "ConfigMergeError",
     "ConfigOverrideError",
@@ -76,6 +80,7 @@ __all__ = [
     "instantiate",
     "is_valid",
     "load_config",
+    "load_kind",
     "make_node",
     "merge_bases",
     "prepare",

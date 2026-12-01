@@ -37,23 +37,27 @@ under Rules, and that order explains what works together:
 ## Rules
 
 **Arguments.** `load_config(file_path, overrides=None, keep_meta=False,
-include_root=None)`. `file_path` is a `Path` or a `str`, and every argument may be
+include_root=None, kind=None)`. `file_path` is a `Path` or a `str`, and every argument may be
 given by position.
 
 **Order.** `load_config` runs these steps:
 
 1. Read the file. Its root must be a mapping.
-2. Replace every `~include` ([Includes](../includes/index.md)).
-3. Merge every `$base` under its node ([Inheritance](../inheritance/index.md)).
-4. Merge every `$each` under the mappings beside it
+2. Read the root `$kind`, compare it with `kind` and remove it
+   ([Kinds](../kinds/index.md)).
+3. Replace every `~include` ([Includes](../includes/index.md)).
+4. Merge every `$base` under its node ([Inheritance](../inheritance/index.md)).
+5. Merge every `$each` under the mappings beside it
    ([Defaults](../defaults/index.md)).
-5. Apply the overrides ([Overrides](../overrides/index.md)).
-6. Remove every `$meta` ([Metadata](../metadata/index.md)), unless
+6. Apply the overrides ([Overrides](../overrides/index.md)).
+7. Reject any `$kind` left in the config ([Kinds](../kinds/index.md#rules)).
+8. Remove every `$meta` ([Metadata](../metadata/index.md)), unless
    `keep_meta=True`.
 
 For an OmegaConf config created in memory, the same steps are available separately as
 `resolve_includes`, `merge_bases`, `apply_each`, `apply_overrides` and
-`remove_meta`. Call only the steps the config needs, in the order above. Each
+`remove_meta`. Call only the steps the config needs, in the order above. Steps 2
+and 7 have no separate function, because only a file has a root `$kind`. Each
 returns a copy by default; pass `copy=False` to transform the config itself.
 
 No step removes `$target`, `$symbol`, `$args` or `$partial`; they are read when
@@ -79,7 +83,8 @@ objects are built.
 the same config. `OmegaConf.save` of a config from `load_config` writes it
 assembled and unresolved, and `load_config` of that file gives an equal config,
 except where an override added an `~include`, a `$base` or an `$each`: these apply
-when the saved file is loaded.
+when the saved file is loaded. The saved file has no `$kind`: the code that saves
+it adds `$kind` at its root.
 
 **Files.** A file loads as `OmegaConf.load` gives it: a single string such as
 `hello` is the mapping `{hello: null}`, and an empty file, `null` or `~` an empty

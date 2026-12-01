@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- A file names what it is in a `$kind` key at its root, such as
+  `$kind: Manifest`. `load_config(..., kind="Manifest")` requires that kind and
+  raises the new `ConfigKindError` for a file without it or of another kind.
+  `load_config` removes `$kind`, and `load_kind(file_path)` reads it without
+  assembling the file. A `Configurable` names its kind in the class keyword `kind`,
+  read as `Manifest.kind`. A `$base` or an include does not pass its kind on, and a
+  `$kind` anywhere but at the root of the loaded file, or set by an override, is an
+  error. `omegakit show` prints the kind first, and `omegakit check --kind NAME`
+  requires it.
+
 ## [0.12.1] - 2026-10-21
 
 ### Fixed
