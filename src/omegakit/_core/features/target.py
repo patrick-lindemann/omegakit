@@ -21,10 +21,7 @@ ARGS_KEY = "$args"
 
 @dataclass(frozen=True)
 class TargetArguments:
-    """The keys of a `$target` node besides `$target`.
-
-    These are the argument keys, `$partial`, and whether `$args` is given.
-    """
+    """The keys of a `$target` node besides `$target`."""
 
     is_partial: bool
     keys: list[Any]

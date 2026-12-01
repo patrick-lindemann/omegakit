@@ -48,8 +48,7 @@ def resolve_includes(  # noqa: DOC502
 ) -> TConfig:
     """Replace every `~include` value with the config node that it names.
 
-    The root `$kind` of an included file is dropped before anything is selected from
-    the file.
+    The root `$kind` of an included file is dropped.
 
     Args:
         config: The config to transform.

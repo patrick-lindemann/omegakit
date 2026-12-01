@@ -110,4 +110,4 @@ class ConfigSchemaError(ConfigValidationError):
 
 
 class SchemaDefinitionError(OmegaKitBaseException):
-    """An error for a schema or kind that a `Configurable` cannot use."""
+    """An error for a schema that cannot check a config, or an invalid kind."""

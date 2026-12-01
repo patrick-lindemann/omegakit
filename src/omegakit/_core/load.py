@@ -27,8 +27,7 @@ def load_config(  # noqa: DOC503
 ) -> DictConfig:
     """Load a config file and assemble it.
 
-    The root `$kind` is read and removed first. Then the includes are resolved,
-    `$base` and `$each` are merged, the overrides are applied and `$meta` is removed.
+    The root `$kind` is checked before the includes are resolved.
 
     Args:
         file_path: The YAML config file.

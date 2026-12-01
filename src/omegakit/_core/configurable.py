@@ -11,11 +11,8 @@ _INHERITED: Any = object()
 class Configurable:
     """A class that a config builds through `from_config`, checked by its schema.
 
-    A subclass names the `$kind` of the files it reads in the class keyword `kind`,
-    and its schema in the class keyword `schema`, as in
-    `class Model(Configurable, kind="Model", schema=ModelConfig)`. A keyword, unlike
-    a class attribute, is checked by type checkers, and a misspelled one raises when
-    the class is defined.
+    A subclass names the `$kind` of the files it reads and its schema in the class
+    keywords `kind` and `schema`.
     """
 
     # Set through the class keyword `kind`, and shared by the instances of a class
@@ -57,8 +54,7 @@ class Configurable:
     def from_config(cls, config: Any, **kwargs: Any) -> Self:
         """Make an instance from the arguments that a config gives.
 
-        The arguments of the config are built and checked against the schema. The
-        keyword arguments, such as those given when a partial is called, win over them.
+        The keyword arguments win over the arguments of the config.
 
         Args:
             config: The arguments of the config.
