@@ -60,11 +60,7 @@ class Call:
 
 @dataclass(frozen=True)
 class Container:
-    """The checked items of a mapping, list or tuple node.
-
-    `instantiate` builds them item by item. A plain `dict` or `list` in a checked
-    config is a converted value instead, which is used as it is.
-    """
+    """The checked items of a mapping, list or tuple node."""
 
     items: dict[Any, Any] | list[Any] | tuple[Any, ...]
 

@@ -54,15 +54,14 @@ def union_members(annotation: Any) -> tuple[Any, ...]:
 def is_class(annotation: Any) -> bool:
     """Check whether an annotation is a class.
 
-    On Python 3.10, a parametrized class such as `list[int]` passes
-    `isinstance(annotation, type)`, which is why this check is used instead.
-
     Args:
         annotation: The annotation.
 
     Returns:
         `True` if `annotation` is a class.
     """
+    # On Python 3.10, a parametrized class such as `list[int]` passes
+    # `isinstance(annotation, type)`
     return isinstance(annotation, type) and not isinstance(
         annotation, types.GenericAlias
     )
@@ -179,8 +178,7 @@ def unwrap(annotation: Any) -> Any:
 def resolve_aliases(annotation: Any) -> Any:
     """Replace each `typing_extensions.TypeAliasType`, which OmegaConf cannot read.
 
-    Unlike `unwrap`, this also replaces aliases nested inside other annotations, such
-    as in `list[Alias]`, and leaves `Annotated` as it is.
+    Aliases are replaced at any depth, as in `list[Alias]`, and `Annotated` is kept.
 
     Args:
         annotation: The annotation.
@@ -287,9 +285,6 @@ def find_position_annotations(annotation: Any, length: int) -> list[Any] | None:
 def is_plain_value(annotation: Any) -> bool:
     """Check whether OmegaConf can check and convert the values of an annotation.
 
-    omegakit checks every other annotation itself, such as a `TypedDict`, a dataclass,
-    or a class that a `$target` builds.
-
     Args:
         annotation: The annotation.
 
@@ -305,8 +300,6 @@ def is_plain_value(annotation: Any) -> bool:
 
 def holds_objects(annotation: Any) -> bool:
     """Check whether omegakit can check the values of an annotation itself.
-
-    This decides for an annotation that `is_plain_value` rejects.
 
     Args:
         annotation: The annotation.
