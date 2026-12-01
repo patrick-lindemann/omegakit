@@ -37,7 +37,7 @@ def find_schema(target: Any) -> type | None:
     if not is_class(target):
         return None
     # `Configurable.__init_subclass__` has checked that it is a `TypedDict`
-    schema = target._schema if issubclass(target, Configurable) else None
+    schema = target._schema_ if issubclass(target, Configurable) else None
     if schema is None:
         return target if dataclasses.is_dataclass(target) else None
     return schema

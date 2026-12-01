@@ -17,6 +17,7 @@ class CheckArguments(Arguments):
     configs: list[Path]
     overrides: list[str] | None
     schema: str | None
+    kind: str | None
     allow_missing: bool
     include_root: Path | None
 
@@ -53,6 +54,11 @@ class CheckRoutine(Routine[CheckArguments]):
             "--schema",
             metavar="QUALIFIED_NAME",
             help="class the root of every file must match, such as myapp.AppConfig",
+        )
+        parser.add_argument(
+            "--kind",
+            metavar="NAME",
+            help="$kind that every file must have, such as Manifest",
         )
         parser.add_argument(
             "--allow-missing",
@@ -95,7 +101,10 @@ class CheckRoutine(Routine[CheckArguments]):
         for path in args.configs:
             try:
                 config = load_config(
-                    path, overrides=args.overrides, include_root=args.include_root
+                    path,
+                    overrides=args.overrides,
+                    include_root=args.include_root,
+                    kind=args.kind,
                 )
                 validate(config, schema, allow_missing=args.allow_missing)
             # A module that exits while it is imported must not pass the check.

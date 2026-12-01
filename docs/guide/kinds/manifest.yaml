@@ -1,0 +1,4 @@
+$kind: Manifest
+$base: ~include defaults.yaml
+name: grasps-v2
+num_samples: 2048

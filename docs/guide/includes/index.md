@@ -71,6 +71,9 @@ The error names the include that failed by its key and its file.
   reads there: `\${x}` arrives as the text `${x}`, not as an interpolation. A
   selected mapping or list arrives as written, and its `${…}` resolve against the
   assembled config.
+- The root `$kind` of an included file is dropped when the file is read, so a
+  `$base` or an include brings no kind, and `#$kind` finds no node. A malformed
+  `$kind` there raises `ConfigKindError` ([Kinds](../kinds/index.md#rules)).
 - An included file may hold a mapping or a list; the root file only a mapping.
   Every file loads as `OmegaConf.load` gives it ([Loading](../loading/index.md#rules)).
 - Every include sees the files as they are written, not the result of another

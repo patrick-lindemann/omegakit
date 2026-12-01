@@ -10,8 +10,7 @@ from omegakit._core.utils.copy import copy_with_root
 from omegakit._core.utils.describe import get_full_key
 from omegakit._core.utils.merge import merge_over, merge_under, walk_mergeable
 
-BASE_KEY = "$base"
-"""The key of a mapping, or a list of mappings, merged under its node."""
+from ._keys import BASE_KEY
 
 TConfig = TypeVar("TConfig", bound=DictConfig | ListConfig | TupleConfig)
 

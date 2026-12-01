@@ -52,10 +52,11 @@ omegakit check configs/base.yaml --schema project.Experiment --allow-missing
 ## Rules
 
 - `omegakit check CONFIG... [--overrides KEY=VALUE ...] [--schema QUALIFIED_NAME]
-  [--allow-missing] [--include-root DIR]`.
-- `check` runs `load_config` and `validate` on each file. `--include-root` is
-  passed to `load_config` as `include_root`
-  ([Includes](../../guide/includes/index.md#rules)), and `--schema` and
+  [--kind NAME] [--allow-missing] [--include-root DIR]`.
+- `check` runs `load_config` and `validate` on each file. `--include-root` and
+  `--kind` are passed to `load_config` as `include_root` and `kind`
+  ([Includes](../../guide/includes/index.md#rules),
+  [Kinds](../../guide/kinds/index.md#rules)), and `--schema` and
   `--allow-missing` to `validate` as `schema` and `allow_missing`
   ([Validation](../../schemas/validation/index.md#rules)). Without `--schema`, a
   root with `$target` is still checked against the fields or schema of its class.

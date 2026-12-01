@@ -18,6 +18,7 @@ from omegakit._core.errors import (
 )
 from omegakit._core.features import (
     ARGS_KEY,
+    KIND_KEY,
     META_KEY,
     SYMBOL_KEY,
     TARGET_KEY,
@@ -59,11 +60,7 @@ class Call:
 
 @dataclass(frozen=True)
 class Container:
-    """The checked items of a mapping, list or tuple node.
-
-    `instantiate` builds them item by item. A plain `dict` or `list` in a checked
-    config is a converted value instead, which is used as it is.
-    """
+    """The checked items of a mapping, list or tuple node."""
 
     items: dict[Any, Any] | list[Any] | tuple[Any, ...]
 
@@ -137,6 +134,12 @@ def _check_node(
     if not isinstance(node, DictConfig):
         return _check_items(
             node, active_nodes, allow_missing, annotation, item_annotation
+        )
+    if KIND_KEY in node.keys():  # noqa: SIM118
+        raise ConfigValidationError(
+            f"`{KIND_KEY}` cannot stand here: only `load_config` reads it, at the "
+            "root of a file, and removes it. Remove it from the config.",
+            get_full_key(node),
         )
     if TARGET_KEY in node.keys():  # noqa: SIM118
         return _check_call(node, active_nodes, allow_missing, is_deferred)
