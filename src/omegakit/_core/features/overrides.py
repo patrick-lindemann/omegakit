@@ -10,7 +10,8 @@ from omegakit._core.utils.copy import copy_with_root
 from omegakit._core.utils.describe import describe_error
 from omegakit._core.utils.walk import walk
 
-from .include import INCLUDE_KEY
+from ._keys import INCLUDE_KEY, KIND_KEY
+from .kind import find_kind_key
 
 
 @overload
@@ -47,7 +48,8 @@ def apply_overrides(
         The config with the overrides applied.
 
     Raises:
-        ConfigOverrideError: If the overrides cannot be parsed or applied.
+        ConfigOverrideError: If the overrides cannot be parsed or applied, or set
+            `$kind`.
     """
     if copy:
         config = copy_with_root(config)
@@ -68,6 +70,17 @@ def apply_overrides(
         raise ConfigOverrideError(
             f"Cannot override a `{type(config).__name__}` with a "
             f"`{type(overrides).__name__}`."
+        )
+    try:
+        overrides = OmegaConf.create(overrides)
+    except (OmegaConfBaseException, ValueError) as error:
+        raise ConfigOverrideError(
+            f"Cannot apply the overrides: {describe_error(error)}"
+        ) from error
+    if find_kind_key(overrides) is not None:
+        raise ConfigOverrideError(
+            f"The overrides cannot set `{KIND_KEY}`: the kind is read from the file "
+            "before the overrides are applied."
         )
     try:
         config.merge_with(overrides)
@@ -102,6 +115,11 @@ def _parse_dotlist_item(item: Any) -> DictConfig:
         raise ConfigOverrideError(
             f"Cannot parse `{item}`: {describe_error(error)}"
         ) from error
+    if find_kind_key(parsed_item) is not None:
+        raise ConfigOverrideError(
+            f"`{item}` cannot set `{KIND_KEY}`: the kind is read from the file "
+            "before the overrides are applied."
+        )
     for node in walk(parsed_item):
         value = node._value()
         if isinstance(value, str) and value.split(maxsplit=1)[:1] == [INCLUDE_KEY]:

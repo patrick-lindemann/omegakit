@@ -11,7 +11,8 @@ from omegaconf.errors import (
 )
 from typing_extensions import override
 
-from omegakit._core.load import load_config
+from omegakit._core.features import KIND_KEY
+from omegakit._core.load import load_config, load_kind
 
 from ._routine import Arguments, Routine
 
@@ -43,7 +44,10 @@ class ShowRoutine(Routine[ShowArguments]):
 
     name = "show"
     help = "print a config as assembled by load_config"
-    description = "Print a config after includes, bases, $each and overrides."
+    description = (
+        "Print a config after includes, bases, $each and overrides, with its $kind "
+        "first."
+    )
 
     @override
     def add_arguments(self, parser: ArgumentParser) -> None:
@@ -113,6 +117,7 @@ class ShowRoutine(Routine[ShowArguments]):
                 None, f"--include-root {args.include_root} is not a directory"
             )
         try:
+            kind = load_kind(args.config)
             config = load_config(
                 args.config,
                 overrides=args.overrides,
@@ -132,6 +137,8 @@ class ShowRoutine(Routine[ShowArguments]):
             node = config
             if args.node is not None:
                 node = _select(config, args.node, args.allow_missing)
+            elif kind is not None:
+                node = _add_kind(config, kind)
             if node is _NOT_FOUND:
                 print(f"{args.config}: no node `{args.node}`", file=sys.stderr)
                 raise SystemExit(1)
@@ -147,6 +154,14 @@ class ShowRoutine(Routine[ShowArguments]):
             self.report_failure(args.config, error)
             raise SystemExit(1) from error
         print(text, end="")
+
+
+def _add_kind(config: DictConfig, kind: str) -> DictConfig:
+    # A new root with `$kind` first, whose children keep their interpolations
+    root = OmegaConf.create({KIND_KEY: kind})
+    for key in config:
+        root[key] = config._get_node(key)
+    return root
 
 
 def _select(config: DictConfig, key: str, allow_missing: bool) -> Any:

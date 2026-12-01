@@ -137,6 +137,21 @@ def test_include_root_limits_the_includes(
     assert _exit_code(["check", str(path), "--include-root", missing]) == 2
 
 
+def test_kind_is_required_of_every_file(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    good = tmp_path / "good.yaml"
+    good.write_text("$kind: Manifest\nx: 1\n")
+    other = tmp_path / "other.yaml"
+    other.write_text("$kind: Split\nx: 1\n")
+    main(["check", str(good), str(other)])
+    capsys.readouterr()
+    assert _exit_code(["check", str(good), str(other), "--kind", "Manifest"]) == 1
+    error_output = capsys.readouterr().err
+    assert "other.yaml" in error_output
+    assert "good.yaml" not in error_output
+
+
 def test_names_the_includes_that_led_to_a_failure(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ):

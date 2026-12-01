@@ -292,6 +292,22 @@ def test_reserved_key_in_a_plain_mapping_is_rejected(key: str):
     error_info.match(re.escape("at `model`"))
 
 
+@pytest.mark.parametrize(
+    "config",
+    [
+        pytest.param({"$kind": "Manifest"}, id="root"),
+        pytest.param({"model": {"$kind": "Model", "width": 3}}, id="inner"),
+        pytest.param(
+            {"model": {"$kind": "Model", "$target": "tests.targets.Item"}},
+            id="target",
+        ),
+    ],
+)
+def test_kind_is_rejected_with_its_own_message(config: dict[str, Any]):
+    with pytest.raises(ConfigValidationError, match="only `load_config` reads it"):
+        validate(OmegaConf.create(config))
+
+
 @pytest.mark.parametrize("meta", ["???", "${nowhere}", {"$foo": 1}])
 def test_meta_is_not_read(meta: Any):
     validate(OmegaConf.create({"$meta": meta, "model": {"$meta": meta, "width": 3}}))

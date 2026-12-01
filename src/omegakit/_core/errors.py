@@ -81,6 +81,10 @@ class IncludeRootError(ConfigIncludeError):
     """An error for an `~include` of a file outside the include root."""
 
 
+class ConfigKindError(ConfigLoadError):
+    """An error for a `$kind` that is malformed, misplaced, missing or different."""
+
+
 class ConfigOverrideError(ConfigLoadError):
     """An error for an override that cannot be parsed or applied."""
 
@@ -106,4 +110,4 @@ class ConfigSchemaError(ConfigValidationError):
 
 
 class SchemaDefinitionError(OmegaKitBaseException):
-    """An error for a schema that cannot be used to check a config."""
+    """An error for a schema that cannot check a config, or an invalid kind."""

@@ -5,9 +5,11 @@ import pytest
 from omegakit._core.errors import (
     ConfigFileNotFoundError,
     ConfigFileSyntaxError,
+    ConfigKindError,
+    ConfigOverrideError,
     IncludeRootError,
 )
-from omegakit._core.load import load_config
+from omegakit._core.load import load_config, load_kind
 
 
 def test_loads_the_values_of_a_file(tmp_path: Path):
@@ -81,3 +83,129 @@ def test_list_at_the_root_is_rejected(tmp_path: Path):
     path.write_text("- a\n- b\n")
     with pytest.raises(ConfigFileSyntaxError, match="root is a list"):
         load_config(path)
+
+
+@pytest.mark.parametrize("kind", [None, "Manifest"])
+def test_the_kind_is_removed(tmp_path: Path, kind: str | None):
+    path = tmp_path / "manifest.yaml"
+    path.write_text("$kind: Manifest\nseed: 1\n")
+    assert load_config(path, kind=kind) == {"seed": 1}
+
+
+def test_a_file_of_another_kind_is_rejected(tmp_path: Path):
+    path = tmp_path / "split.yaml"
+    path.write_text("$kind: Split\nseed: 1\n")
+    with pytest.raises(ConfigKindError, match=r"kind `Manifest`.*kind `Split`"):
+        load_config(path, kind="Manifest")
+
+
+def test_a_file_without_the_required_kind_names_the_line_to_add(tmp_path: Path):
+    path = tmp_path / "manifest.yaml"
+    path.write_text("seed: 1\n")
+    with pytest.raises(ConfigKindError, match=r"Add `\$kind: Manifest`"):
+        load_config(path, kind="Manifest")
+
+
+@pytest.mark.parametrize("kind", ["", " Manifest"])
+def test_a_required_kind_that_no_file_can_have_is_rejected(tmp_path: Path, kind: str):
+    path = tmp_path / "manifest.yaml"
+    path.write_text("seed: 1\n")
+    with pytest.raises(ValueError, match="`kind` must be a non-empty string"):
+        load_config(path, kind=kind)
+
+
+def test_a_malformed_kind_is_rejected_without_a_required_kind(tmp_path: Path):
+    path = tmp_path / "manifest.yaml"
+    path.write_text("$kind: ???\nseed: 1\n")
+    with pytest.raises(ConfigKindError, match="non-empty string"):
+        load_config(path)
+
+
+def test_the_kind_is_checked_before_the_includes(tmp_path: Path):
+    path = tmp_path / "split.yaml"
+    path.write_text("$kind: Split\nmodel: ~include missing.yaml\n")
+    with pytest.raises(ConfigKindError):
+        load_config(path, kind="Manifest")
+    with pytest.raises(ConfigFileNotFoundError):
+        load_config(path, kind="Split")
+
+
+def test_a_base_does_not_give_its_kind(tmp_path: Path):
+    (tmp_path / "base.yaml").write_text("$kind: Manifest\nseed: 1\n")
+    path = tmp_path / "wide.yaml"
+    path.write_text("$base: ~include base.yaml\nwidth: 2\n")
+    assert load_config(path) == {"seed": 1, "width": 2}
+    with pytest.raises(ConfigKindError, match=r"has no `\$kind`"):
+        load_config(path, kind="Manifest")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        pytest.param("$base: {$kind: Manifest, seed: 1}\n", id="inline-base"),
+        pytest.param(
+            "$meta: {preset: {$kind: Manifest}}\n$base: ${$meta.preset}\n",
+            id="referenced-base",
+        ),
+        pytest.param("m:\n  $each: {$kind: Manifest}\n  a: {}\n", id="each"),
+        pytest.param("model: {$kind: Manifest}\n", id="inner-node"),
+    ],
+)
+def test_a_kind_that_is_not_written_at_the_root_is_rejected(tmp_path: Path, text: str):
+    path = tmp_path / "config.yaml"
+    path.write_text(text)
+    with pytest.raises(ConfigKindError, match="only at the root"):
+        load_config(path)
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        pytest.param(["$kind=Split"], id="root"),
+        pytest.param(["model.$kind=Split"], id="inner"),
+        pytest.param({"$kind": "Split"}, id="mapping"),
+        pytest.param({"model": {"items": ({"$kind": "Split"},)}}, id="tuple"),
+    ],
+)
+def test_an_override_cannot_set_the_kind(tmp_path: Path, overrides: list | dict):
+    path = tmp_path / "manifest.yaml"
+    path.write_text("$kind: Manifest\nmodel: {}\n")
+    with pytest.raises(ConfigOverrideError, match=r"\$kind"):
+        load_config(path, overrides)
+
+
+def test_a_kind_inside_meta_is_kept_as_data(tmp_path: Path):
+    path = tmp_path / "config.yaml"
+    path.write_text("$meta: {$kind: note}\nseed: 1\n")
+    assert load_config(path, keep_meta=True) == {
+        "$meta": {"$kind": "note"},
+        "seed": 1,
+    }
+
+
+def test_load_kind_reads_the_root_kind(tmp_path: Path):
+    path = tmp_path / "manifest.yaml"
+    path.write_text("$kind: Manifest\nseed: 1\n")
+    assert load_kind(path) == "Manifest"
+    assert load_kind(str(path)) == "Manifest"
+
+
+def test_load_kind_of_a_file_without_kind_is_none(tmp_path: Path):
+    path = tmp_path / "config.yaml"
+    path.write_text("seed: 1\n")
+    assert load_kind(path) is None
+
+
+def test_load_kind_does_not_resolve_includes(tmp_path: Path):
+    path = tmp_path / "manifest.yaml"
+    path.write_text("$kind: Manifest\n$base: ~include missing.yaml\n")
+    assert load_kind(path) == "Manifest"
+    with pytest.raises(ConfigFileNotFoundError):
+        load_config(path)
+
+
+def test_load_kind_rejects_a_list_at_the_root(tmp_path: Path):
+    path = tmp_path / "config.yaml"
+    path.write_text("- a\n")
+    with pytest.raises(ConfigFileSyntaxError, match="root is a list"):
+        load_kind(path)

@@ -55,6 +55,7 @@ guide/interpolation/index
 guide/environment-variables/index
 guide/missing-values/index
 guide/metadata/index
+guide/kinds/index
 guide/errors/index
 ```
 
