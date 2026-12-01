@@ -3,6 +3,7 @@ from typing import Any, ClassVar
 from typing_extensions import Self, is_typeddict
 
 from omegakit._core.errors import SchemaDefinitionError
+from omegakit._core.features import is_kind
 
 # The default of the `kind` and `schema` keywords, which keeps the parent's value
 _INHERITED: Any = object()
@@ -15,8 +16,9 @@ class Configurable:
     keywords `kind` and `schema`.
     """
 
-    # Set through the class keyword `kind`, and shared by the instances of a class
-    kind: ClassVar[str | None] = None
+    # Set only by the class keywords. The trailing underscore keeps them apart from a
+    # field or attribute of a subclass.
+    _kind_: ClassVar[str | None] = None
     _schema_: ClassVar[type | None] = None
 
     def __init_subclass__(
@@ -31,17 +33,18 @@ class Configurable:
                 none. Defaults to the schema of the parent class.
 
         Raises:
-            SchemaDefinitionError: If `kind` is neither a non-empty string nor `None`,
-                or `schema` is neither a `TypedDict` nor `None`.
+            SchemaDefinitionError: If `kind` is neither a non-empty string without
+                surrounding spaces nor `None`, or `schema` is neither a `TypedDict`
+                nor `None`.
         """
         super().__init_subclass__()
         if kind is not _INHERITED:
-            if kind is not None and not (isinstance(kind, str) and kind.strip()):
+            if kind is not None and not is_kind(kind):
                 raise SchemaDefinitionError(
-                    f"The kind of `{cls.__qualname__}` must be a non-empty string, "
-                    f"not `{kind!r}`."
+                    f"The kind of `{cls.__qualname__}` must be a non-empty string "
+                    f"without surrounding spaces, not `{kind!r}`."
                 )
-            cls.kind = kind
+            cls._kind_ = kind
         if schema is not _INHERITED:
             if schema is not None and not is_typeddict(schema):
                 raise SchemaDefinitionError(
@@ -64,3 +67,15 @@ class Configurable:
             The instance.
         """
         return cls(**{**config, **kwargs})
+
+
+def get_kind(cls: type[Configurable]) -> str | None:
+    """Get the `$kind` of the files that a class reads.
+
+    Args:
+        cls: The class.
+
+    Returns:
+        The kind that the class keyword `kind` set, or `None` if it set none.
+    """
+    return cls._kind_

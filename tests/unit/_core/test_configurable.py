@@ -1,9 +1,10 @@
+import dataclasses
 from dataclasses import dataclass
 from typing import Any, TypedDict
 
 import pytest
 
-from omegakit._core.configurable import Configurable
+from omegakit._core.configurable import Configurable, get_kind
 from omegakit._core.errors import SchemaDefinitionError
 
 
@@ -49,14 +50,26 @@ def test_kind_is_set_by_the_class_keyword_and_inherited():
     class Plain(Manifest, kind=None):
         pass
 
-    assert (Manifest.kind, ExtendedManifest.kind, Plain.kind) == (
+    assert (get_kind(Manifest), get_kind(ExtendedManifest), get_kind(Plain)) == (
         "Manifest",
         "Manifest",
         None,
     )
 
 
-@pytest.mark.parametrize("kind", ["", " ", 5])
+def test_kind_is_no_default_of_a_dataclass_field():
+    @dataclass
+    class Shape(Configurable, kind="Shape"):
+        kind: str
+        width: int
+
+    assert all(
+        field.default is dataclasses.MISSING for field in dataclasses.fields(Shape)
+    )
+    assert get_kind(Shape) == "Shape"
+
+
+@pytest.mark.parametrize("kind", ["", " ", " Manifest", 5])
 def test_kind_must_be_a_non_empty_string(kind: Any):
     with pytest.raises(SchemaDefinitionError, match="`Broken` must be a non-empty"):
         type("Broken", (Configurable,), {}, kind=kind)

@@ -29,12 +29,7 @@
 .. autofunction:: omegakit.prepare
 .. autoclass:: omegakit.Configurable
    :members: from_config
-
-   .. py:attribute:: kind
-      :type: str | None
-
-      The `$kind` of the files that the class reads, set by the class keyword
-      `kind`.
+.. autofunction:: omegakit.get_kind
 .. autofunction:: omegakit.make_node
 ```
 

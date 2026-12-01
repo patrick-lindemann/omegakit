@@ -1,5 +1,5 @@
 from .config import Config, cast_config
-from .configurable import Configurable
+from .configurable import Configurable, get_kind
 from .errors import (
     ConfigFileNotFoundError,
     ConfigFilePermissionError,
@@ -77,6 +77,7 @@ __all__ = [
     "apply_each",
     "apply_overrides",
     "cast_config",
+    "get_kind",
     "instantiate",
     "is_valid",
     "load_config",

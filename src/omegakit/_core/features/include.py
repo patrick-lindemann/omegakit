@@ -22,7 +22,7 @@ from omegakit._core.utils.path import PathLike, resolve_path
 from omegakit._core.utils.walk import walk
 from omegakit._core.utils.yaml import load_yaml
 
-from .kind import KIND_KEY, read_kind
+from .kind import pop_kind
 
 INCLUDE_KEY = "~include"
 """The prefix of a value that is replaced by a config file or one of its nodes."""
@@ -145,11 +145,8 @@ def _load_include(
         raise ConfigIncludeError(f"The includes form a cycle: {cycle}.")
     if file_path not in cache:
         loaded_config = load_yaml(file_path)
-        if (
-            isinstance(loaded_config, DictConfig)
-            and read_kind(loaded_config, file_path) is not None
-        ):
-            del loaded_config[KIND_KEY]
+        if isinstance(loaded_config, DictConfig):
+            pop_kind(loaded_config, file_path)
         _resolve_includes(
             loaded_config, file_path, include_root, [*active_paths, file_path], cache
         )
