@@ -9,8 +9,9 @@ from .features import (
     apply_each,
     apply_overrides,
     find_kind_key,
+    is_kind,
     merge_bases,
-    read_kind,
+    pop_kind,
     remove_meta,
     resolve_includes,
 )
@@ -43,6 +44,8 @@ def load_config(  # noqa: DOC503
         The assembled config, without `$kind`.
 
     Raises:
+        ValueError: If `kind` is neither `None` nor a non-empty string without
+            surrounding spaces.
         ConfigFileNotFoundError: If `file_path` or an included file does not exist.
         ConfigFilePermissionError: If a config file may not be read.
         ConfigFileSyntaxError: If a config file is no valid YAML, or the root of
@@ -55,13 +58,26 @@ def load_config(  # noqa: DOC503
         ConfigOverrideError: If an override cannot be parsed or applied, or sets
             `$kind`.
     """
+    if kind is not None and not is_kind(kind):
+        raise ValueError(
+            "`kind` must be a non-empty string without surrounding spaces, not "
+            f"`{kind!r}`."
+        )
     file_path = resolve_path(file_path)
     config = _load_root(file_path)
-    file_kind = read_kind(config, file_path)
+    file_kind = pop_kind(config, file_path)
+    if kind is not None and file_kind is None:
+        raise ConfigKindError(
+            f"Expected a file of kind `{kind}`, but the file has no `{KIND_KEY}`. "
+            f"Add `{KIND_KEY}: {kind}` as its first line.",
+            file_path=file_path,
+        )
     if kind is not None and file_kind != kind:
-        raise _make_kind_error(kind, file_kind, file_path)
-    if file_kind is not None:
-        del config[KIND_KEY]
+        raise ConfigKindError(
+            f"Expected a file of kind `{kind}`, but the file is of kind `{file_kind}`.",
+            KIND_KEY,
+            file_path,
+        )
     config = resolve_includes(config, file_path, include_root, copy=False)
     config = merge_bases(config, copy=False)
     config = apply_each(config, copy=False)
@@ -71,8 +87,7 @@ def load_config(  # noqa: DOC503
     if full_key is not None:
         raise ConfigKindError(
             f"`{KIND_KEY}` may stand only at the root of a file, as written there. "
-            "This one came from a `$base`, an `$each`, a YAML merge key or an inner "
-            "node. Remove it.",
+            "This one came from a `$base`, an `$each` or an inner node. Remove it.",
             full_key,
             file_path,
         )
@@ -95,11 +110,11 @@ def load_kind(file_path: PathLike) -> str | None:  # noqa: DOC502
         ConfigFilePermissionError: If `file_path` may not be read.
         ConfigFileSyntaxError: If `file_path` is no valid YAML or its root is no
             mapping.
-        ConfigKindError: If the root `$kind` is not a non-empty string written out.
+        ConfigKindError: If the root `$kind` is not a kind written out.
     """
     file_path = resolve_path(file_path)
     config = _load_root(file_path)
-    return read_kind(config, file_path)
+    return pop_kind(config, file_path)
 
 
 def _load_root(file_path: Path) -> DictConfig:
@@ -110,20 +125,3 @@ def _load_root(file_path: Path) -> DictConfig:
             "must be a mapping."
         )
     return config
-
-
-def _make_kind_error(
-    expected_kind: str, file_kind: str | None, file_path: Path
-) -> ConfigKindError:
-    if file_kind is None:
-        return ConfigKindError(
-            f"Expected a file of kind `{expected_kind}`, but the file has no "
-            f"`{KIND_KEY}`. Add `{KIND_KEY}: {expected_kind}` as its first line.",
-            file_path=file_path,
-        )
-    return ConfigKindError(
-        f"Expected a file of kind `{expected_kind}`, but the file is of kind "
-        f"`{file_kind}`.",
-        KIND_KEY,
-        file_path,
-    )

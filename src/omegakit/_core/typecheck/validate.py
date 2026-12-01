@@ -135,17 +135,18 @@ def _check_node(
         return _check_items(
             node, active_nodes, allow_missing, annotation, item_annotation
         )
+    if KIND_KEY in node.keys():  # noqa: SIM118
+        raise ConfigValidationError(
+            f"`{KIND_KEY}` cannot stand here: only `load_config` reads it, at the "
+            "root of a file, and removes it. Remove it from the config.",
+            get_full_key(node),
+        )
     if TARGET_KEY in node.keys():  # noqa: SIM118
         return _check_call(node, active_nodes, allow_missing, is_deferred)
     if SYMBOL_KEY in node.keys():  # noqa: SIM118
         return _check_symbol(node, active_nodes, allow_missing, annotation)
     try:
         keys = [key for key in node.keys() if key != META_KEY]  # noqa: SIM118
-        if KIND_KEY in keys:
-            raise ConfigValidationError(
-                f"`{KIND_KEY}` cannot stand here: only `load_config` reads it, at the "
-                "root of a file, and removes it. Remove it from the config."
-            )
         reserved_keys = [key for key in keys if str(key).startswith("$")]
         if reserved_keys:
             raise ConfigValidationError(

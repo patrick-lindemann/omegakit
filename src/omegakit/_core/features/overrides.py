@@ -12,7 +12,6 @@ from omegakit._core.utils.walk import walk
 
 from .include import INCLUDE_KEY
 from .kind import KIND_KEY, find_kind_key
-from .meta import META_KEY
 
 
 @overload
@@ -72,7 +71,13 @@ def apply_overrides(
             f"Cannot override a `{type(config).__name__}` with a "
             f"`{type(overrides).__name__}`."
         )
-    if _sets_kind(overrides):
+    try:
+        overrides = OmegaConf.create(overrides)
+    except (OmegaConfBaseException, ValueError) as error:
+        raise ConfigOverrideError(
+            f"Cannot apply the overrides: {describe_error(error)}"
+        ) from error
+    if find_kind_key(overrides) is not None:
         raise ConfigOverrideError(
             f"The overrides cannot set `{KIND_KEY}`: the kind is read from the file "
             "before the overrides are applied."
@@ -110,6 +115,11 @@ def _parse_dotlist_item(item: Any) -> DictConfig:
         raise ConfigOverrideError(
             f"Cannot parse `{item}`: {describe_error(error)}"
         ) from error
+    if find_kind_key(parsed_item) is not None:
+        raise ConfigOverrideError(
+            f"`{item}` cannot set `{KIND_KEY}`: the kind is read from the file "
+            "before the overrides are applied."
+        )
     for node in walk(parsed_item):
         value = node._value()
         if isinstance(value, str) and value.split(maxsplit=1)[:1] == [INCLUDE_KEY]:
@@ -117,21 +127,4 @@ def _parse_dotlist_item(item: Any) -> DictConfig:
                 f"`{item}` cannot include a file: the includes are resolved before "
                 "the overrides are applied."
             )
-    if _sets_kind(parsed_item):
-        raise ConfigOverrideError(
-            f"`{item}` cannot set `{KIND_KEY}`: the kind is read from the file "
-            "before the overrides are applied."
-        )
     return parsed_item
-
-
-def _sets_kind(overrides: Any) -> bool:
-    if isinstance(overrides, (DictConfig, ListConfig)):
-        return find_kind_key(overrides) is not None
-    if isinstance(overrides, dict):
-        return KIND_KEY in overrides or any(
-            _sets_kind(value) for key, value in overrides.items() if key != META_KEY
-        )
-    if isinstance(overrides, (list, tuple)):
-        return any(_sets_kind(value) for value in overrides)
-    return False
