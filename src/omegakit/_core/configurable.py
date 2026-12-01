@@ -17,7 +17,7 @@ class Configurable:
 
     # Set through the class keyword `kind`, and shared by the instances of a class
     kind: ClassVar[str | None] = None
-    _schema: ClassVar[type | None] = None
+    _schema_: ClassVar[type | None] = None
 
     def __init_subclass__(
         cls, *, kind: str | None = _INHERITED, schema: type | None = _INHERITED
@@ -48,7 +48,7 @@ class Configurable:
                     f"The schema of `{cls.__qualname__}` must be a `TypedDict`, "
                     f"not `{schema!r}`."
                 )
-            cls._schema = schema
+            cls._schema_ = schema
 
     @classmethod
     def from_config(cls, config: Any, **kwargs: Any) -> Self:
