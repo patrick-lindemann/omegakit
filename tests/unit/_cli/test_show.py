@@ -200,3 +200,29 @@ def test_include_root_limits_the_includes(
     assert "outside the include root" in capsys.readouterr().err
     missing = str(tmp_path / "missing")
     assert _exit_code(["show", str(path), "--include-root", missing]) == 2
+
+
+def test_prints_the_kind_first_unless_a_node_is_selected(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    path = tmp_path / "manifest.yaml"
+    path.write_text("seed: 1\n$kind: Manifest\nmodel: {width: '${seed}'}\n")
+    main(["show", str(path)])
+    output = capsys.readouterr().out
+    assert output.startswith("$kind: Manifest\n")
+    assert yaml.safe_load(output) == {
+        "$kind": "Manifest",
+        "seed": 1,
+        "model": {"width": "${seed}"},
+    }
+    main(["show", str(path), "--node", "model"])
+    assert "$kind" not in capsys.readouterr().out
+
+
+def test_prints_the_kind_of_a_file_that_holds_only_its_kind(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    path = tmp_path / "manifest.yaml"
+    path.write_text("$kind: Manifest\n")
+    main(["show", str(path)])
+    assert yaml.safe_load(capsys.readouterr().out) == {"$kind": "Manifest"}

@@ -39,6 +39,29 @@ def test_schema_must_be_a_typed_dict(schema: Any):
         type("Broken", (Configurable,), {}, schema=schema)
 
 
+def test_kind_is_set_by_the_class_keyword_and_inherited():
+    class Manifest(Configurable, kind="Manifest"):
+        pass
+
+    class ExtendedManifest(Manifest):
+        pass
+
+    class Plain(Manifest, kind=None):
+        pass
+
+    assert (Manifest.kind, ExtendedManifest.kind, Plain.kind) == (
+        "Manifest",
+        "Manifest",
+        None,
+    )
+
+
+@pytest.mark.parametrize("kind", ["", " ", 5])
+def test_kind_must_be_a_non_empty_string(kind: Any):
+    with pytest.raises(SchemaDefinitionError, match="`Broken` must be a non-empty"):
+        type("Broken", (Configurable,), {}, kind=kind)
+
+
 def test_unknown_class_keyword_is_rejected():
     with pytest.raises(TypeError, match="shema"):
         type("Misspelled", (Configurable,), {}, shema=_LayerConfig)

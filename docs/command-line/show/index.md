@@ -120,6 +120,9 @@ that `load_config` removes ([Metadata](../../guide/metadata/index.md)).
   [--allow-missing] [--keep-meta] [--show-secrets] [--include-root DIR]`.
 - `show` takes one config file. It prints the assembled config, or the node at
   `--node`, as YAML. A scalar prints as its value.
+- The root `$kind` of the file prints as the first key of the config, read with
+  `load_kind` ([Kinds](../../guide/kinds/index.md#rules)). With `--node` it does
+  not print. `$meta` prints only with `--keep-meta`.
 - `--keep-meta` and `--include-root` are passed to `load_config` as `keep_meta`
   and `include_root` ([Includes](../../guide/includes/index.md#rules)). An
   `--include-root` that is not a directory is a usage error, and the command exits

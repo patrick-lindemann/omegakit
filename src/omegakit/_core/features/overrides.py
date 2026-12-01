@@ -11,6 +11,8 @@ from omegakit._core.utils.describe import describe_error
 from omegakit._core.utils.walk import walk
 
 from .include import INCLUDE_KEY
+from .kind import KIND_KEY, find_kind_key
+from .meta import META_KEY
 
 
 @overload
@@ -47,7 +49,8 @@ def apply_overrides(
         The config with the overrides applied.
 
     Raises:
-        ConfigOverrideError: If the overrides cannot be parsed or applied.
+        ConfigOverrideError: If the overrides cannot be parsed or applied, or set
+            `$kind`.
     """
     if copy:
         config = copy_with_root(config)
@@ -68,6 +71,11 @@ def apply_overrides(
         raise ConfigOverrideError(
             f"Cannot override a `{type(config).__name__}` with a "
             f"`{type(overrides).__name__}`."
+        )
+    if _sets_kind(overrides):
+        raise ConfigOverrideError(
+            f"The overrides cannot set `{KIND_KEY}`: the kind is read from the file "
+            "before the overrides are applied."
         )
     try:
         config.merge_with(overrides)
@@ -109,4 +117,21 @@ def _parse_dotlist_item(item: Any) -> DictConfig:
                 f"`{item}` cannot include a file: the includes are resolved before "
                 "the overrides are applied."
             )
+    if _sets_kind(parsed_item):
+        raise ConfigOverrideError(
+            f"`{item}` cannot set `{KIND_KEY}`: the kind is read from the file "
+            "before the overrides are applied."
+        )
     return parsed_item
+
+
+def _sets_kind(overrides: Any) -> bool:
+    if isinstance(overrides, (DictConfig, ListConfig)):
+        return find_kind_key(overrides) is not None
+    if isinstance(overrides, dict):
+        return KIND_KEY in overrides or any(
+            _sets_kind(value) for key, value in overrides.items() if key != META_KEY
+        )
+    if isinstance(overrides, (list, tuple)):
+        return any(_sets_kind(value) for value in overrides)
+    return False
