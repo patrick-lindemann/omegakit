@@ -8,15 +8,7 @@ from omegakit._core.errors import ConfigTargetError, ConfigValidationError
 from omegakit._core.utils.locate import locate
 from omegakit._core.utils.read import read_value
 
-from .meta import META_KEY
-from .symbol import SYMBOL_KEY
-
-TARGET_KEY = "$target"
-"""The key of the import path of the class or function that builds its node."""
-PARTIAL_KEY = "$partial"
-"""The key that, set to `true`, builds a partial of the `$target` instead."""
-ARGS_KEY = "$args"
-"""The key of the list of positional arguments of the `$target`."""
+from ._keys import ARGS_KEY, META_KEY, PARTIAL_KEY, SYMBOL_KEY, TARGET_KEY
 
 
 @dataclass(frozen=True)
