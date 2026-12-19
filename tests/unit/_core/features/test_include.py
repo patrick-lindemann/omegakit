@@ -410,3 +410,18 @@ def test_an_error_names_every_include_that_led_to_it(tmp_path: Path):
         _load(path)
     for text in ["nope.yaml", "`optimizer`", "model.yaml", "main.yaml"]:
         error_info.match(re.escape(text))
+
+
+def test_max_nodes_limits_an_included_file(tmp_path: Path):
+    (tmp_path / "ids.yaml").write_text("[1, 2, 3, 4, 5]")
+    config = OmegaConf.create({"ids": "~include ids.yaml"})
+    path = tmp_path / "main.yaml"
+    with pytest.raises(ConfigFileSyntaxError, match=r"ids\.yaml"):
+        resolve_includes(config, path, max_nodes=3)
+    assert resolve_includes(config, path, max_nodes=None) == {"ids": [1, 2, 3, 4, 5]}
+
+
+def test_an_invalid_max_nodes_is_rejected_before_any_include(tmp_path: Path):
+    config = OmegaConf.create({"seed": 1})
+    with pytest.raises(ValueError, match="`max_nodes` must be a positive integer"):
+        resolve_includes(config, tmp_path / "main.yaml", max_nodes=0)

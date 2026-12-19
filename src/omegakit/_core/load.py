@@ -16,7 +16,7 @@ from .features import (
     resolve_includes,
 )
 from .utils.path import PathLike, resolve_path
-from .utils.yaml import load_yaml
+from .utils.yaml import DEFAULT_MAX_NODES, load_yaml, validate_max_nodes
 
 
 def load_config(  # noqa: DOC503
@@ -25,6 +25,7 @@ def load_config(  # noqa: DOC503
     keep_meta: bool = False,
     include_root: PathLike | None = None,
     kind: str | None = None,
+    max_nodes: int | None = DEFAULT_MAX_NODES,
 ) -> DictConfig:
     """Load a config file and assemble it.
 
@@ -39,13 +40,18 @@ def load_config(  # noqa: DOC503
             `None`, in which case any file may be included.
         kind: The `$kind` that the root of `file_path` must have. Defaults to `None`,
             in which case any kind or none is accepted.
+        max_nodes: The most YAML nodes that each file may hold, with every alias
+            expanded. Defaults to OmegaConf's limit, which is
+            `OMEGACONF_MAX_YAML_EXPANDED_NODES` if set, else 10,000. `None` sets no
+            limit.
 
     Returns:
         The assembled config, without `$kind`.
 
     Raises:
         ValueError: If `kind` is neither `None` nor a non-empty string without
-            surrounding spaces.
+            surrounding spaces, or `max_nodes` is neither `None` nor a positive
+            integer.
         ConfigFileNotFoundError: If `file_path` or an included file does not exist.
         ConfigFilePermissionError: If a config file may not be read.
         ConfigFileSyntaxError: If a config file is no valid YAML, or the root of
@@ -63,8 +69,9 @@ def load_config(  # noqa: DOC503
             "`kind` must be a non-empty string without surrounding spaces, not "
             f"`{kind!r}`."
         )
+    validate_max_nodes(max_nodes)
     file_path = resolve_path(file_path)
-    config = _load_root(file_path)
+    config = _load_root(file_path, max_nodes)
     file_kind = pop_kind(config, file_path)
     if kind is not None and file_kind is None:
         raise ConfigKindError(
@@ -78,7 +85,9 @@ def load_config(  # noqa: DOC503
             KIND_KEY,
             file_path,
         )
-    config = resolve_includes(config, file_path, include_root, copy=False)
+    config = resolve_includes(
+        config, file_path, include_root, copy=False, max_nodes=max_nodes
+    )
     config = merge_bases(config, copy=False)
     config = apply_each(config, copy=False)
     if overrides is not None:
@@ -96,29 +105,37 @@ def load_config(  # noqa: DOC503
     return config
 
 
-def load_kind(file_path: PathLike) -> str | None:  # noqa: DOC502
+def load_kind(  # noqa: DOC502
+    file_path: PathLike, max_nodes: int | None = DEFAULT_MAX_NODES
+) -> str | None:
     """Read the `$kind` at the root of a config file, without assembling it.
 
     Args:
         file_path: The YAML config file.
+        max_nodes: The most YAML nodes that the file may hold, with every alias
+            expanded. Defaults to OmegaConf's limit, which is
+            `OMEGACONF_MAX_YAML_EXPANDED_NODES` if set, else 10,000. `None` sets no
+            limit.
 
     Returns:
         The kind, or `None` if the file has none.
 
     Raises:
+        ValueError: If `max_nodes` is neither `None` nor a positive integer.
         ConfigFileNotFoundError: If `file_path` does not exist.
         ConfigFilePermissionError: If `file_path` may not be read.
         ConfigFileSyntaxError: If `file_path` is no valid YAML or its root is no
             mapping.
         ConfigKindError: If the root `$kind` is not a kind written out.
     """
+    validate_max_nodes(max_nodes)
     file_path = resolve_path(file_path)
-    config = _load_root(file_path)
+    config = _load_root(file_path, max_nodes)
     return pop_kind(config, file_path)
 
 
-def _load_root(file_path: Path) -> DictConfig:
-    config = load_yaml(file_path)
+def _load_root(file_path: Path, max_nodes: int | None) -> DictConfig:
+    config = load_yaml(file_path, max_nodes)
     if not isinstance(config, DictConfig):
         raise ConfigFileSyntaxError(
             f"Cannot load `{file_path}`: its root is a list, but the root of a config "

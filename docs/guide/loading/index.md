@@ -37,7 +37,7 @@ under Rules, and that order explains what works together:
 ## Rules
 
 **Arguments.** `load_config(file_path, overrides=None, keep_meta=False,
-include_root=None, kind=None)`. `file_path` is a `Path` or a `str`, and every argument may be
+include_root=None, kind=None, max_nodes=...)`. `file_path` is a `Path` or a `str`, and every argument may be
 given by position.
 
 **Order.** `load_config` runs these steps:
@@ -86,6 +86,14 @@ except where an override added an `~include`, a `$base` or an `$each`: these app
 when the saved file is loaded. The saved file has no `$kind`: the code that saves
 it adds `$kind` at its root.
 
+**Node limit.** `max_nodes` is the most YAML nodes that each file may hold, with
+every alias expanded. It counts every node, so it limits files without aliases
+too. The default is OmegaConf's limit: `OMEGACONF_MAX_YAML_EXPANDED_NODES` if it
+is set, else 10,000. A file over the limit raises `ConfigFileSyntaxError`. Pass a
+larger number, or `None` for no limit, for a large data file that you trust, such
+as a list of 20,000 ids. `load_kind` and `resolve_includes` take `max_nodes` too.
+A value that is neither `None` nor a positive integer raises `ValueError`.
+
 **Files.** A file loads as `OmegaConf.load` gives it: a single string such as
 `hello` is the mapping `{hello: null}`, and an empty file, `null` or `~` an empty
 mapping.
@@ -101,7 +109,7 @@ mapping.
   unknown tags, is not UTF-8, or holds a single number or boolean, as in
   ``Cannot parse `…/experiment.yaml`: while constructing a mapping: found duplicate
   key seed (line 2, column 1)``. The line and column come only from a YAML error. A
-  root file that holds a list raises it too.
+  root file that holds a list, and a file over `max_nodes`, raise it too.
 
 `ConfigFileNotFoundError` and `ConfigFilePermissionError` carry the file in
 `filename`, as the builtin errors do. Any other `OSError` while a file is read,

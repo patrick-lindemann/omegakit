@@ -90,5 +90,5 @@ def test_error_of_the_file_system_passes_through(
     assert not isinstance(error_info.value, OmegaKitBaseException)
 
 
-def _fail_to_read(file_path: Path) -> None:
+def _fail_to_read(file_path: Path, max_yaml_expanded_nodes: int | None) -> None:
     raise OSError(5, "Input/output error")

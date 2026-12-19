@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `load_config`, `load_kind` and `resolve_includes` take `max_nodes`, the most YAML
+  nodes that each file may hold. The default is OmegaConf's limit of 10,000, or
+  `OMEGACONF_MAX_YAML_EXPANDED_NODES`. Pass `None` to load a large data file that
+  you trust.
+
 ## [0.13.0] - 2026-12-01
 
 ### Added
