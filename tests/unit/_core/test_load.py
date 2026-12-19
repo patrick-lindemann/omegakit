@@ -209,3 +209,65 @@ def test_load_kind_rejects_a_list_at_the_root(tmp_path: Path):
     path.write_text("- a\n")
     with pytest.raises(ConfigFileSyntaxError, match="root is a list"):
         load_kind(path)
+
+
+def test_a_file_over_the_default_node_limit_is_rejected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.delenv("OMEGACONF_MAX_YAML_EXPANDED_NODES", raising=False)
+    path = tmp_path / "split.yaml"
+    path.write_text(_write_ids(20_000))
+    with pytest.raises(ConfigFileSyntaxError, match="limit of 10000"):
+        load_config(path)
+    with pytest.raises(ConfigFileSyntaxError, match="limit of 10000"):
+        load_kind(path)
+
+
+def test_the_node_limit_follows_the_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    path = tmp_path / "split.yaml"
+    path.write_text(_write_ids(20_000))
+    monkeypatch.setenv("OMEGACONF_MAX_YAML_EXPANDED_NODES", "none")
+    assert len(load_config(path).train) == 20_000
+
+
+@pytest.mark.parametrize("max_nodes", [None, 30_000])
+def test_max_nodes_allows_a_large_file(tmp_path: Path, max_nodes: int | None):
+    path = tmp_path / "split.yaml"
+    path.write_text("$kind: Split\n" + _write_ids(20_000))
+    assert len(load_config(path, kind="Split", max_nodes=max_nodes).train) == 20_000
+    assert load_kind(path, max_nodes=max_nodes) == "Split"
+
+
+def test_max_nodes_applies_to_included_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.delenv("OMEGACONF_MAX_YAML_EXPANDED_NODES", raising=False)
+    (tmp_path / "ids.yaml").write_text(_write_ids(20_000))
+    path = tmp_path / "split.yaml"
+    path.write_text("$base: ~include ids.yaml\n")
+    with pytest.raises(ConfigFileSyntaxError, match=r"ids\.yaml"):
+        load_config(path)
+    assert len(load_config(path, max_nodes=None).train) == 20_000
+
+
+def test_max_nodes_limits_expanded_aliases(tmp_path: Path):
+    path = tmp_path / "config.yaml"
+    path.write_text("a: &a [1, 2, 3, 4]\nb: [*a, *a, *a]\n")
+    with pytest.raises(ConfigFileSyntaxError, match="limit of 10"):
+        load_config(path, max_nodes=10)
+
+
+@pytest.mark.parametrize("max_nodes", [0, -1, 1.5, True, "100"])
+def test_an_invalid_max_nodes_is_rejected(tmp_path: Path, max_nodes: object):
+    path = tmp_path / "config.yaml"
+    path.write_text("seed: 1\n")
+    with pytest.raises(ValueError, match="`max_nodes` must be a positive integer"):
+        load_config(path, max_nodes=max_nodes)  # ty: ignore[invalid-argument-type]
+    with pytest.raises(ValueError, match="`max_nodes` must be a positive integer"):
+        load_kind(path, max_nodes=max_nodes)  # ty: ignore[invalid-argument-type]
+
+
+def _write_ids(num_ids: int) -> str:
+    return "train:\n" + "".join(f"- obj_{index:05d}\n" for index in range(num_ids))

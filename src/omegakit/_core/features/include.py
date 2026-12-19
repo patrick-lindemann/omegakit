@@ -20,7 +20,11 @@ from omegakit._core.utils.describe import describe_error
 from omegakit._core.utils.notes import add_note
 from omegakit._core.utils.path import PathLike, resolve_path
 from omegakit._core.utils.walk import walk
-from omegakit._core.utils.yaml import load_yaml
+from omegakit._core.utils.yaml import (
+    DEFAULT_MAX_NODES,
+    load_yaml,
+    validate_max_nodes,
+)
 
 from ._keys import INCLUDE_KEY
 from .kind import pop_kind
@@ -43,6 +47,7 @@ def resolve_includes(  # noqa: DOC502
     config_path: PathLike,
     include_root: PathLike | None = None,
     copy: bool = True,
+    max_nodes: int | None = DEFAULT_MAX_NODES,
 ) -> TConfig:
     """Replace every `~include` value with the config node that it names.
 
@@ -54,11 +59,16 @@ def resolve_includes(  # noqa: DOC502
         include_root: The directory that every `~include` must stay under. Defaults to
             `None`, in which case any file may be included.
         copy: Whether to leave `config` unchanged. Defaults to `True`.
+        max_nodes: The most YAML nodes that each included file may hold, with every
+            alias expanded. Defaults to OmegaConf's limit, which is
+            `OMEGACONF_MAX_YAML_EXPANDED_NODES` if set, else 10,000. `None` sets no
+            limit.
 
     Returns:
         The config with every `~include` resolved.
 
     Raises:
+        ValueError: If `max_nodes` is neither `None` nor a positive integer.
         ConfigFileNotFoundError: If an included file does not exist.
         ConfigFilePermissionError: If an included file may not be read.
         ConfigFileSyntaxError: If an included file is no valid YAML.
@@ -66,13 +76,19 @@ def resolve_includes(  # noqa: DOC502
         ConfigIncludeError: If an `~include` cannot be resolved.
         IncludeRootError: If an included file is outside `include_root`.
     """
+    validate_max_nodes(max_nodes)
     if copy:
         config = copy_with_root(config)
     config_path = resolve_path(config_path)
     if include_root is not None:
         include_root = resolve_path(include_root)
     _resolve_includes(
-        config, config_path, include_root, active_paths=[config_path], cache={}
+        config,
+        config_path,
+        include_root,
+        max_nodes,
+        active_paths=[config_path],
+        cache={},
     )
     return config
 
@@ -81,6 +97,7 @@ def _resolve_includes(
     config: DictConfig | ListConfig | TupleConfig,
     config_path: Path,
     include_root: Path | None,
+    max_nodes: int | None,
     active_paths: list[Path],
     cache: dict[Path, DictConfig | ListConfig],
 ) -> None:
@@ -95,7 +112,7 @@ def _resolve_includes(
             if not isinstance(parent, (DictConfig, ListConfig)):
                 raise ConfigIncludeError("An item of a tuple cannot include.")
             included_value = _load_include(
-                node, config_path, include_root, active_paths, cache
+                node, config_path, include_root, max_nodes, active_paths, cache
             )
         except OmegaKitBaseException as error:
             # The error carries the include that failed, and notes name the ones before
@@ -118,6 +135,7 @@ def _load_include(
     node: Node,
     current_path: Path,
     include_root: Path | None,
+    max_nodes: int | None,
     active_paths: list[Path],
     cache: dict[Path, DictConfig | ListConfig],
 ) -> Any:
@@ -142,11 +160,16 @@ def _load_include(
         cycle = " -> ".join(f"`{path}`" for path in cycle_paths)
         raise ConfigIncludeError(f"The includes form a cycle: {cycle}.")
     if file_path not in cache:
-        loaded_config = load_yaml(file_path)
+        loaded_config = load_yaml(file_path, max_nodes)
         if isinstance(loaded_config, DictConfig):
             pop_kind(loaded_config, file_path)
         _resolve_includes(
-            loaded_config, file_path, include_root, [*active_paths, file_path], cache
+            loaded_config,
+            file_path,
+            include_root,
+            max_nodes,
+            [*active_paths, file_path],
+            cache,
         )
         cache[file_path] = loaded_config
     try:

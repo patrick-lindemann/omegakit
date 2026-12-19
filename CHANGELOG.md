@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-19
+
+### Added
+
+- `load_config`, `load_kind` and `resolve_includes` take `max_nodes`, the most YAML
+  nodes that each file may hold. The default is OmegaConf's limit of 10,000, or
+  `OMEGACONF_MAX_YAML_EXPANDED_NODES`. Pass `None` to load a large data file that
+  you trust.
+
 ## [0.13.0] - 2026-12-01
 
 ### Added
@@ -691,7 +700,8 @@ First release. The configuration language is specified in the
   such as `omegakit.resolvers.paths`.
 - Python 3.12 is supported.
 
-[Unreleased]: https://github.com/patrick-lindemann/omegakit/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/patrick-lindemann/omegakit/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.14.0
 [0.13.0]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.13.0
 [0.12.1]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.12.1
 [0.12.0]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.12.0

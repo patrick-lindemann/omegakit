@@ -70,7 +70,8 @@ line, and `load_kind` needs no other file.
 - An override cannot set `$kind`, at the root or below: `$kind=Split`,
   `model.$kind=Split` and a mapping that holds `$kind` raise `ConfigOverrideError`.
 - `validate` rejects a `$kind` in a config in memory: only `load_config` reads it.
-- `load_kind(file_path)` returns the root `$kind` of a file, or `None`. It reads
+- `load_kind(file_path, max_nodes=...)` returns the root `$kind` of a file, or
+  `None`. `max_nodes` limits the file as in [Loading](../loading/index.md#rules). It reads
   only that file, resolves no include and takes no `include_root`, so it works on a
   file whose includes are broken. A malformed `$kind` raises `ConfigKindError`, and
   a list at the root `ConfigFileSyntaxError`.
