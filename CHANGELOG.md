@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-26
+
 ### Added
 
 - `load_container` loads a file as a plain `dict` with every value resolved. It takes
@@ -709,6 +711,7 @@ First release. The configuration language is specified in the
 - Python 3.12 is supported.
 
 [Unreleased]: https://github.com/patrick-lindemann/omegakit/compare/v0.14.0...HEAD
+[0.15.0]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.15.0
 [0.14.0]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.14.0
 [0.13.0]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.13.0
 [0.12.1]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.12.1
