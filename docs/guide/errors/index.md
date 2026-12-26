@@ -69,8 +69,9 @@ error.full_key: epochs
 
 `full_key` is the key of the node at fault, such as `items[0].model`, `""` for the
 root, and `None` where the error concerns no node. `file_path` is the config file
-at fault, set by an error of an [include](../includes/index.md#rules), and `None`
-elsewhere.
+at fault, set by an error of an [include](../includes/index.md#rules), of a
+[kind](../kinds/index.md#rules) and of a value that `load_container` cannot resolve,
+and `None` elsewhere.
 
 ## Errors when you read the config
 
@@ -128,7 +129,7 @@ anything is built ([Configurable classes](../../objects/configurable-classes/ind
   ```text
   Exception
   └── omegakit.OmegaKitBaseException
-      ├── omegakit.ConfigLoadError         load_config
+      ├── omegakit.ConfigLoadError         load_config, load_container
       ├── omegakit.ConfigValidationError   validate, instantiate, prepare
       └── omegakit.SchemaDefinitionError   a schema that cannot check a config
   ```

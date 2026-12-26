@@ -47,6 +47,7 @@ comparison/index
 :hidden:
 
 guide/loading/index
+guide/plain-data/index
 guide/includes/index
 guide/inheritance/index
 guide/defaults/index

@@ -1,0 +1,4 @@
+$kind: Manifest
+records:
+  - {id: mug, mass: 0.31, tags: [kitchen]}
+  - {id: hammer, mass: 0.62, tags: [tool, metal]}

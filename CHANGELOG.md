@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `load_container` loads a file as a plain `dict` with every value resolved. It takes
+  the arguments of `load_config` and gives the same result as
+  `OmegaConf.to_container(load_config(...), resolve=True, throw_on_missing=True)`. A
+  file without interpolations, includes or other features is read without building a
+  config: a manifest of 8,800 records loads in 2 s instead of 17 s.
+
 ## [0.14.0] - 2026-12-19
 
 ### Added

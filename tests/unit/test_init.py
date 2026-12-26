@@ -14,6 +14,7 @@ def test_entry_points_are_exported():
         "apply_overrides",
         "instantiate",
         "load_config",
+        "load_container",
         "make_node",
         "merge_bases",
         "prepare",

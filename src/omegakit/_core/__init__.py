@@ -39,7 +39,7 @@ from .features import (
     resolve_includes,
 )
 from .instantiate import instantiate, prepare
-from .load import load_config, load_kind
+from .load import load_config, load_container, load_kind
 from .schema import is_valid, validate
 from .utils.walk import walk
 
@@ -81,6 +81,7 @@ __all__ = [
     "instantiate",
     "is_valid",
     "load_config",
+    "load_container",
     "load_kind",
     "make_node",
     "merge_bases",

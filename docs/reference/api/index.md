@@ -9,6 +9,7 @@
 
 ```{eval-rst}
 .. autofunction:: omegakit.load_config
+.. autofunction:: omegakit.load_container
 .. autofunction:: omegakit.load_kind
 ```
 
