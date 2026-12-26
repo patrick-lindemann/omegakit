@@ -15,6 +15,7 @@ from .include import resolve_includes
 from .kind import find_kind_key, is_kind, pop_kind
 from .meta import remove_meta
 from .overrides import apply_overrides
+from .plain import copy_plain
 from .symbol import import_symbol
 from .target import (
     TargetArguments,
@@ -36,6 +37,7 @@ __all__ = [
     "TargetArguments",
     "apply_each",
     "apply_overrides",
+    "copy_plain",
     "find_kind_key",
     "import_symbol",
     "import_target",

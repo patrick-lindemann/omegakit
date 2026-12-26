@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-26
+
+### Added
+
+- `load_container` loads a file as a plain `dict` with every value resolved. It takes
+  the arguments of `load_config` and gives the same result as
+  `OmegaConf.to_container(load_config(...), resolve=True, throw_on_missing=True)`. A
+  file without interpolations, includes or other features is read without building a
+  config: a manifest of 8,800 records loads in 2 s instead of 17 s.
+
 ## [0.14.0] - 2026-12-19
 
 ### Added
@@ -700,7 +710,8 @@ First release. The configuration language is specified in the
   such as `omegakit.resolvers.paths`.
 - Python 3.12 is supported.
 
-[Unreleased]: https://github.com/patrick-lindemann/omegakit/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/patrick-lindemann/omegakit/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.15.0
 [0.14.0]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.14.0
 [0.13.0]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.13.0
 [0.12.1]: https://github.com/patrick-lindemann/omegakit/releases/tag/v0.12.1

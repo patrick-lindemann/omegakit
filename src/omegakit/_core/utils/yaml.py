@@ -2,8 +2,9 @@ import os
 from pathlib import Path
 from typing import Any
 
+import yaml
 from omegaconf import DictConfig, ListConfig, OmegaConf
-from omegaconf._yaml import _DEFAULT_MAX_YAML_EXPANDED_NODES
+from omegaconf._yaml import _DEFAULT_MAX_YAML_EXPANDED_NODES, get_yaml_loader
 
 from omegakit._core.errors import (
     ConfigFileNotFoundError,
@@ -58,6 +59,27 @@ def load_yaml(  # noqa: DOC503
         raise ConfigFileSyntaxError(
             f"Cannot parse `{file_path}`: {describe_error(error)}"
         ) from error
+
+
+def parse_yaml(file_path: Path, max_nodes: int | None = DEFAULT_MAX_NODES) -> Any:  # noqa: DOC502
+    """Parse a YAML file by the rules of `load_yaml`, without making a config of it.
+
+    Args:
+        file_path: The file.
+        max_nodes: The most YAML nodes that the file may hold, with every alias
+            expanded. Defaults to `DEFAULT_MAX_NODES`. `None` sets no limit.
+
+    Returns:
+        The parsed value, in which the uses of an alias share one object.
+
+    Raises:
+        OSError: If the file cannot be read.
+        ValueError: If the file is not UTF-8, or `max_nodes` is invalid.
+        yaml.YAMLError: If the file is no valid YAML.
+    """
+    loader = get_yaml_loader(max_yaml_expanded_nodes=max_nodes)
+    with file_path.open(encoding="utf-8") as file:
+        return yaml.load(file, Loader=loader)
 
 
 def validate_max_nodes(max_nodes: Any) -> None:

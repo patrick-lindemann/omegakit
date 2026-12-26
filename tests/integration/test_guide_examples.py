@@ -6,8 +6,16 @@ from pathlib import Path
 
 import pytest
 from omegaconf import OmegaConf
+from omegaconf.errors import OmegaConfBaseException
 
-from omegakit import TARGET_KEY, ConfigLoadError, instantiate, load_config, validate
+from omegakit import (
+    TARGET_KEY,
+    ConfigLoadError,
+    instantiate,
+    load_config,
+    load_container,
+    validate,
+)
 from omegakit.resolvers.numpy import register_numpy_resolvers
 from omegakit.resolvers.paths import register_paths_resolver
 from omegakit.resolvers.secrets import register_secret_resolver
@@ -41,14 +49,8 @@ def examples_importable(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.syspath_prepend(str(EXAMPLE))
 
 
-@pytest.mark.parametrize(
-    "file_path",
-    YAML_FILES,
-    ids=[str(file_path.relative_to(DOCS)) for file_path in YAML_FILES],
-)
-def test_guide_yaml_loads_validates_and_builds(
-    file_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+@pytest.fixture
+def resolvers(monkeypatch: pytest.MonkeyPatch) -> None:
     # The secrets page reads a token from the environment, and the resolver pages
     # use their resolvers.
     monkeypatch.setenv("TRACKER_TOKEN", "tok-for-the-guide-tests")
@@ -56,12 +58,40 @@ def test_guide_yaml_loads_validates_and_builds(
     register_paths_resolver({"runs": "runs", "data": "data"}, replace=True)
     register_torch_resolvers(replace=True)
     register_numpy_resolvers(replace=True)
+
+
+@pytest.mark.parametrize(
+    "file_path",
+    YAML_FILES,
+    ids=[str(file_path.relative_to(DOCS)) for file_path in YAML_FILES],
+)
+@pytest.mark.usefixtures("resolvers")
+def test_guide_yaml_loads_validates_and_builds(
+    file_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     # A page's classes live next to its files, such as `models.py`.
     monkeypatch.syspath_prepend(str(file_path.parent))
     config = load_config(file_path)
     validate(config, allow_missing=True)
     if TARGET_KEY in config and not OmegaConf.missing_keys(config):
         instantiate(config)
+
+
+@pytest.mark.parametrize(
+    "file_path",
+    YAML_FILES,
+    ids=[str(file_path.relative_to(DOCS)) for file_path in YAML_FILES],
+)
+@pytest.mark.usefixtures("resolvers")
+def test_guide_yaml_gives_the_container_of_its_config(file_path: Path) -> None:
+    config = load_config(file_path, keep_meta=True)
+    try:
+        expected = OmegaConf.to_container(config, resolve=True, throw_on_missing=True)
+    except OmegaConfBaseException:
+        with pytest.raises(ConfigLoadError):
+            load_container(file_path, keep_meta=True)
+    else:
+        assert load_container(file_path, keep_meta=True) == expected
 
 
 @pytest.mark.parametrize(

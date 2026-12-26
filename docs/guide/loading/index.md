@@ -91,7 +91,9 @@ every alias expanded. It counts every node, so it limits files without aliases
 too. The default is OmegaConf's limit: `OMEGACONF_MAX_YAML_EXPANDED_NODES` if it
 is set, else 10,000. A file over the limit raises `ConfigFileSyntaxError`. Pass a
 larger number, or `None` for no limit, for a large data file that you trust, such
-as a list of 20,000 ids. `load_kind` and `resolve_includes` take `max_nodes` too.
+as a list of 20,000 ids. `load_container`, `load_kind` and `resolve_includes` take
+`max_nodes` too. `load_container` reads such a file several times faster
+([Plain data](../plain-data/index.md)).
 A value that is neither `None` nor a positive integer raises `ValueError`.
 
 **Files.** A file loads as `OmegaConf.load` gives it: a single string such as

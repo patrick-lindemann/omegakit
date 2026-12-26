@@ -63,6 +63,8 @@ out of arguments that your code saves, such as hyperparameters in checkpoints.
   `allow_missing=True`.
 - A config from `load_config` holds `${secret:...}` as written.
   `OmegaConf.save` and `OmegaConf.to_yaml` write it that way, unless they resolve.
+- `load_container` resolves every value, so its result holds the secret itself. Do not
+  save or print it ([Plain data](../../guide/plain-data/index.md#rules)).
 - `omegakit show` resolves every `${secret:...}` to `***`: with `--resolve`, and in
   a single value that `--node` selects. The wrapped interpolation is still
   resolved, so it fails as it would in a run. Every printed value built from a
